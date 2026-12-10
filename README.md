@@ -91,25 +91,22 @@ melalui pengaturan admin saat aplikasi sudah berjalan.
 ## Git & CI/CD
 
 Repositori lokal menggunakan branch `main` dengan remote `origin`:
-`https://github.com/bagusps16/Tugas-belajar.git`. Remote memerlukan autentikasi
-GitHub (repositori privat atau belum dibuat), sehingga `git push origin main`
-baru dapat berjalan setelah kredensial dipasang.
+`git@github.com:bagusps16/TugasBelajr.git`. Autentikasi push memakai **SSH
+deploy key** berjudul `TugasBelajr VPS (write)` yang sudah terdaftar di
+repositori GitHub. Private key tersimpan hanya di VPS pada
+`~/.ssh/id_ed25519_tugasbelajar`, dengan konfigurasi host di `~/.ssh/config`.
 
-Pilih salah satu metode autentikasi:
+```bash
+ssh -T git@github.com    # verifikasi autentikasi deploy key
+git push origin main     # memicu pipeline CI/CD
+```
 
-1. **Personal Access Token (HTTPS):** buat token dengan scope `repo`, lalu:
-   ```bash
-   git config --global credential.helper store
-   git push -u origin main   # masukkan username GitHub + token saat diminta
-   ```
-2. **SSH deploy key (disarankan untuk VPS):** kunci sudah dibuat di
-   `~/.ssh/id_ed25519_tugasbelajar`. Tambahkan isi
-   `~/.ssh/id_ed25519_tugasbelajar.pub` sebagai *deploy key* dengan akses
-   **write** pada repositori GitHub, lalu:
-   ```bash
-   git remote set-url origin git@github.com:bagusps16/Tugas-belajar.git
-   git push -u origin main
-   ```
+Catatan:
 
-Jangan pernah menyalin private key ke dalam repositori. Setelah remote aktif,
-setiap push ke `main` menjadi pemicu pipeline CI/CD sesuai `AGENTS.md`.
+- Jangan pernah menyalin private key ke repositori atau membagikannya.
+- Deploy key dapat dilihat/dihapus di GitHub → **Settings → Deploy keys**.
+- Remote lama `Tugas-belajar` tidak dipakai; repositori aktif adalah
+  `TugasBelajr`.
+- Push ke `main` sudah berfungsi. Pipeline GitHub Actions untuk validasi
+  (`php -l`, test, `composer validate`) dan deploy ke VPS masih perlu dibuat
+  pada tahap berikutnya.
