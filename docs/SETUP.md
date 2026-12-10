@@ -100,7 +100,9 @@ tahun ajaran dan kebijakan sekolah.
 
 ```bash
 cd /root/project/tugasbelajar
-composer db:check
+php scripts/db-check.php
+# Alternatif lewat Composer (wajib memakai flag saat dijalankan sebagai root):
+COMPOSER_ALLOW_SUPERUSER=1 composer db:check
 ```
 
 Contoh keluaran:
@@ -235,19 +237,39 @@ sudo chmod -R 2775 storage
 
 ## 9. Git & CI/CD
 
-Repo lokal sudah diinisialisasi pada branch `main`, tetapi belum memiliki remote.
-AGENTS.md mewajibkan `git push origin main` setelah commit. Jika URL repositori
-sudah tersedia:
+Repo lokal berada pada branch `main` dengan remote `origin`
+`https://github.com/bagusps16/Tugas-belajar.git`. Remote memerlukan autentikasi
+GitHub (repositori privat atau belum dibuat), sehingga push baru bisa dilakukan
+setelah kredensial dipasang. Selama itu, commit tetap tersimpan lokal dan
+`git push origin main` akan gagal dengan pesan kredensial.
+
+Pilih salah satu metode:
+
+**A. Personal Access Token (HTTPS):**
 
 ```bash
 cd /root/project/tugasbelajar
-git remote add origin <URL_REPOSITORI>
+git config --global credential.helper store
+git push -u origin main   # masukkan username GitHub + token (scope repo) saat diminta
+```
+
+**B. SSH deploy key (disarankan untuk VPS):**
+
+Kunci sudah dibuat di `~/.ssh/id_ed25519_tugasbelajar`. Tambahkan isi
+`~/.ssh/id_ed25519_tugasbelajar.pub` sebagai *deploy key* dengan akses **write**
+pada repositori GitHub, lalu:
+
+```bash
+cd /root/project/tugasbelajar
+git remote set-url origin git@github.com:bagusps16/Tugas-belajar.git
 git push -u origin main
 ```
 
-Pastikan pipeline GitHub Actions nanti melakukan validasi (`php -l`, test, dan
-`composer validate`) sebelum deploy ke VPS. Jangan menyimpan kredensial VPS di
-dalam workflow; gunakan Secrets.
+Private key tidak boleh disalin ke repositori atau dibagikan. AGENTS.md
+mewajibkan `git push origin main` setelah setiap commit; pastikan pipeline
+GitHub Actions melakukan validasi (`php -l`, test, dan `composer validate`)
+sebelum deploy ke VPS. Jangan menyimpan kredensial VPS di dalam workflow;
+gunakan Secrets.
 
 ## 10. Troubleshooting singkat
 
@@ -255,7 +277,7 @@ dalam workflow; gunakan Secrets.
 | :--- | :--- |
 | `502 Bad Gateway` | `systemctl status php8.3-fpm`; cek socket `/run/php/php8.3-fpm.sock` |
 | `403 Forbidden` untuk `.env` | Normal; Nginx memang memblokir dotfile |
-| Halaman status: DB gagal | `composer db:check`; cocokkan `.env` dengan user MySQL |
+| Halaman status: DB gagal | `php scripts/db-check.php`; cocokkan `.env` dengan user MySQL |
 | `storage` tidak bisa ditulis | `setfacl`/`chown` pada `storage/`, lalu restart PHP-FPM |
 | Nginx root kosong setelah reboot | `findmnt /var/www/tugasbelajar`; cek entri fstab |
 | Perubahan `.env` tidak terbaca | Restart PHP-FPM; OPcache tidak menyimpan isi `.env` |

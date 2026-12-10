@@ -53,11 +53,11 @@ tanpa membocorkan kredensial.
 ## Mulai cepat
 
 ```bash
-composer install
-cp .env.example .env
-# isi DB_PASSWORD pada .env
-php scripts/db-check.php
-curl -I http://localhost/
+# Di VPS ini dependensi dan .env sudah terpasang. Untuk instalasi ulang:
+COMPOSER_ALLOW_SUPERUSER=1 composer install   # flag hanya diperlukan jika dijalankan sebagai root
+cp .env.example .env                          # lalu isi DB_PASSWORD
+php scripts/db-check.php                      # verifikasi koneksi + skema MySQL
+curl -I http://localhost/                     # health check Nginx + PHP-FPM
 ```
 
 > **Penting:** `.env` berisi kredensial dan tidak boleh di-commit. Berkas ini sudah
@@ -90,13 +90,26 @@ melalui pengaturan admin saat aplikasi sudah berjalan.
 
 ## Git & CI/CD
 
-Repositori lokal menggunakan branch `main`. Remote `origin` belum dikonfigurasi,
-sehingga `git push origin main` belum dapat dijalankan. Setelah URL repositori
-tersedia:
+Repositori lokal menggunakan branch `main` dengan remote `origin`:
+`https://github.com/bagusps16/Tugas-belajar.git`. Remote memerlukan autentikasi
+GitHub (repositori privat atau belum dibuat), sehingga `git push origin main`
+baru dapat berjalan setelah kredensial dipasang.
 
-```bash
-git remote add origin <URL_REPOSITORI>
-git push -u origin main
-```
+Pilih salah satu metode autentikasi:
 
-Push ke `main` nantinya menjadi pemicu pipeline CI/CD sesuai `AGENTS.md`.
+1. **Personal Access Token (HTTPS):** buat token dengan scope `repo`, lalu:
+   ```bash
+   git config --global credential.helper store
+   git push -u origin main   # masukkan username GitHub + token saat diminta
+   ```
+2. **SSH deploy key (disarankan untuk VPS):** kunci sudah dibuat di
+   `~/.ssh/id_ed25519_tugasbelajar`. Tambahkan isi
+   `~/.ssh/id_ed25519_tugasbelajar.pub` sebagai *deploy key* dengan akses
+   **write** pada repositori GitHub, lalu:
+   ```bash
+   git remote set-url origin git@github.com:bagusps16/Tugas-belajar.git
+   git push -u origin main
+   ```
+
+Jangan pernah menyalin private key ke dalam repositori. Setelah remote aktif,
+setiap push ke `main` menjadi pemicu pipeline CI/CD sesuai `AGENTS.md`.
