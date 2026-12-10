@@ -1,0 +1,31 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Composer
+/vendor/
+
+# Runtime storage (keep directory placeholders)
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/private_media/*
+!/storage/private_media/.gitkeep
+/storage/tmp/*
+!/storage/tmp/.gitkeep
+*.log
+
+# Local database dumps
+/database/*.dump
+/database/*.sql.gz
+
+# Node / build artifacts
+/node_modules/
+/public/build/
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

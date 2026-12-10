@@ -1,0 +1,29 @@
+{
+    "name": "rumah-tugas-belajar/app",
+    "description": "Rumah TUGAS Belajar - portal tugas, ulangan harian, kuis barcode, dan ringkasan materi untuk sekolah dasar.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.3",
+        "ext-fileinfo": "*",
+        "ext-intl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "vlucas/phpdotenv": "^5.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "scripts": {
+        "lint": "find src public scripts -name '*.php' -print0 | xargs -0 -n1 php -l",
+        "db:check": "@php scripts/db-check.php"
+    }
+}
