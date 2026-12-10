@@ -63,6 +63,10 @@ curl -I http://localhost/
 > **Penting:** `.env` berisi kredensial dan tidak boleh di-commit. Berkas ini sudah
 > dibuat di server dengan izin `640 root:www-data` dan tercantum pada `.gitignore`.
 
+Data awal pada `school_settings` memakai nama **SD Ceria Belajar** sesuai blueprint.
+Nama produk/repositori adalah **Rumah TUGAS Belajar**; nama sekolah dapat diubah
+melalui pengaturan admin saat aplikasi sudah berjalan.
+
 ## Keamanan
 
 - Dokumen root Nginx hanya `public/`; `.env`, `database/`, `src/`, dan `storage/`

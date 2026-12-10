@@ -191,6 +191,10 @@ Halaman status akan menampilkan:
 Log error aplikasi ditulis ke `storage/logs/app.log` dan tidak dapat diakses
 dari browser.
 
+Halaman status ini bersifat sementara untuk verifikasi instalasi. Sebelum produksi,
+lindungi dengan autentikasi admin atau hapus/ubah menjadi endpoint health minimal
+agar versi server tidak terekspos ke publik.
+
 ## 7. Izin berkas
 
 - `.env`: `640 root:www-data`
