@@ -107,6 +107,8 @@ Catatan:
 - Deploy key dapat dilihat/dihapus di GitHub → **Settings → Deploy keys**.
 - Remote lama `Tugas-belajar` tidak dipakai; repositori aktif adalah
   `TugasBelajr`.
-- Push ke `main` sudah berfungsi. Pipeline GitHub Actions untuk validasi
-  (`php -l`, test, `composer validate`) dan deploy ke VPS masih perlu dibuat
-  pada tahap berikutnya.
+- Push ke `main` sudah berfungsi dan otomatis menjalankan workflow **CI**
+  (`.github/workflows/ci.yml`): validasi Composer, audit dependensi, lint PHP,
+  serta impor skema + data awal ke MySQL 8 di runner GitHub.
+- Deploy otomatis ke VPS belum aktif. Diperlukan kredensial SSH VPS dan
+  workflow deploy terpisah pada tahap berikutnya.

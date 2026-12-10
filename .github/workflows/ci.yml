@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint & dependencies
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_mysql, gd, zip, curl, fileinfo
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --strict --no-check-publish
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --optimize-autoloader
+
+      - name: Audit dependencies
+        run: composer audit --no-interaction
+
+      - name: PHP syntax check
+        run: composer lint
+
+  database:
+    name: MySQL schema & seed
+    runs-on: ubuntu-24.04
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root_ci_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot_ci_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_mysql, fileinfo
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --optimize-autoloader
+
+      - name: Create CI environment file
+        run: |
+          cp .env.example .env
+          sed -i 's/^APP_ENV=.*/APP_ENV=testing/' .env
+          sed -i 's/^DB_USERNAME=.*/DB_USERNAME=root/' .env
+          sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=root_ci_password/' .env
+
+      - name: Import schema & seed
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot_ci_password < database/schema.sql
+          mysql -h 127.0.0.1 -uroot -proot_ci_password < database/seed.sql
+
+      - name: Verify connection & schema
+        run: php scripts/db-check.php
+
+      - name: Verify seed data
+        run: |
+          classes=$(mysql -h 127.0.0.1 -uroot -proot_ci_password -N -B -e "SELECT COUNT(*) FROM sd_ceria_belajar.classes")
+          subjects=$(mysql -h 127.0.0.1 -uroot -proot_ci_password -N -B -e "SELECT COUNT(*) FROM sd_ceria_belajar.subjects")
+          settings=$(mysql -h 127.0.0.1 -uroot -proot_ci_password -N -B -e "SELECT COUNT(*) FROM sd_ceria_belajar.school_settings")
+          echo "classes=$classes subjects=$subjects settings=$settings"
+          test "$classes" -eq 6
+          test "$subjects" -eq 8
+          test "$settings" -eq 1

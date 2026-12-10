@@ -258,11 +258,20 @@ Mencabut akses cukup melalui GitHub → **Settings → Deploy keys** → hapus
 `TugasBelajr VPS (write)`. Jangan menyalin private key ke repositori atau
 membagikannya. Remote lama `Tugas-belajar` tidak dipakai.
 
-AGENTS.md mewajibkan `git push origin main` setelah setiap commit; pastikan
-pipeline GitHub Actions melakukan validasi (`php -l`, test, dan
-`composer validate`) sebelum deploy ke VPS. Workflow CI/CD belum dibuat dan
-perlu ditambahkan pada tahap berikutnya. Jangan menyimpan kredensial VPS di
-dalam workflow; gunakan Secrets.
+Workflow CI aktif di `.github/workflows/ci.yml` dan berjalan otomatis pada
+setiap push ke `main`, pull request, atau manual dispatch. Dua job dijalankan:
+
+- **Lint & dependencies** — `composer validate --strict`, `composer audit`,
+  instalasi dependensi, dan `php -l` untuk seluruh berkas PHP.
+- **MySQL schema & seed** — menjalankan MySQL 8 sebagai service, mengimpor
+  `database/schema.sql` dan `database/seed.sql`, lalu memverifikasi koneksi
+  aplikasi serta jumlah data awal (6 kelas, 8 mapel, 1 pengaturan sekolah).
+
+Hasil pipeline dapat dilihat di GitHub → **Actions**. Deploy otomatis ke VPS
+belum aktif: diperlukan kredensial SSH VPS (host, user, private key) dan
+workflow deploy terpisah. Jangan menyimpan kredensial VPS di dalam workflow;
+gunakan **Secrets**. AGENTS.md mewajibkan `git push origin main` setelah setiap
+commit yang sudah lolos validasi.
 
 ## 10. Troubleshooting singkat
 

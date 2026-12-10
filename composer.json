@@ -23,7 +23,7 @@
         "sort-packages": true
     },
     "scripts": {
-        "lint": "find src public scripts -name '*.php' -print0 | xargs -0 -n1 php -l",
+        "lint": "find src public scripts -name '*.php' -print0 | xargs -0 -n1 php -l && php -l bootstrap.php",
         "db:check": "@php scripts/db-check.php"
     }
 }
